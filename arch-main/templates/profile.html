@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #2a1f3d, #0f0c16 70%);
+            color: #e6e0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+        .paw {
+            position: fixed;
+            opacity: 0.07;
+            font-size: 140px;
+            pointer-events: none;
+            user-select: none;
+        }
+        .paw1 { top: 5px; left: 10px; transform: rotate(-20deg); }
+        .paw2 { bottom: 5px; right: 10px; transform: rotate(25deg); }
+        .card {
+            background: rgba(30, 24, 45, 0.92);
+            border: 1px solid #4a3b6b;
+            border-radius: 20px;
+            padding: 30px 26px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            position: relative;
+        }
+        .dog { font-size: 44px; text-align: center; margin-bottom: 4px; }
+        h2 { text-align: center; margin: 0 0 18px 0; color: #f3edff; font-weight: 600; }
+        h3 { margin: 22px 0 10px 0; color: #d6c7ff; font-size: 16px; }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #2e2444;
+        }
+        .row:last-of-type { border-bottom: none; }
+        .label { color: #a99bc9; }
+        .value { color: #f0eaff; font-weight: 600; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 12px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, #b388ff, #7c4dff);
+            color: #fff;
+        }
+        .btn-primary:hover { box-shadow: 0 6px 18px rgba(124, 77, 255, 0.4); }
+        .btn-deposit {
+            background: linear-gradient(135deg, #6ee7b7, #10b981);
+            color: #062b1f;
+        }
+        .btn-deposit:hover { box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4); }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff7a8a, #e11d48);
+            color: #fff;
+        }
+        .btn-danger:hover { box-shadow: 0 6px 18px rgba(225, 29, 72, 0.4); }
+        #chat-messages {
+            border: 1px solid #3d3059;
+            border-radius: 12px;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            background: #171223;
+            margin-bottom: 10px;
+        }
+        .msg {
+            margin-bottom: 8px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            max-width: 85%;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+        .msg.user {
+            background: #7c4dff;
+            color: #fff;
+            margin-left: auto;
+            text-align: right;
+        }
+        .msg.bot {
+            background: #2a2140;
+            color: #e6e0f0;
+        }
+        #chat-input {
+            width: 100%;
+            padding: 10px;
+            background: #171223;
+            border: 1px solid #3d3059;
+            border-radius: 10px;
+            color: #f0eaff;
+            resize: vertical;
+            min-height: 50px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+        #chat-input:focus { border-color: #b388ff; }
+    </style>
+</head>
+<body>
+    <div class="paw paw1">🐾</div>
+    <div class="paw paw2">🐾</div>
+
+    <div class="card">
+        <div class="dog">🐶</div>
+        <h2>Личный кабинет</h2>
+
+        <div class="row"><span class="label">Баланс</span><span class="value" id="balance-value">{{ user.balance }}</span></div>
+        <div class="row"><span class="label">Имя</span><span class="value">{{ user.username }}</span></div>
+        <div class="row"><span class="label">Email</span><span class="value">{{ user.email }}</span></div>
+
+        <button id="deposit-btn" class="btn btn-deposit">+100 ₽ 🦴</button>
+        <a href="/transactions" class="btn btn-primary">Транзакции</a>
+
+        <h3>Чат с нейронкой 🐾</h3>
+        <div id="chat-messages"></div>
+        <form id="chat-form">
+            <textarea id="chat-input" placeholder="Ваше сообщение..."></textarea>
+            <button type="submit" class="btn btn-primary">Отправить</button>
+        </form>
+
+        <form action="/logout" method="post">
+            <button type="submit" class="btn btn-danger">Выйти</button>
+        </form>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js"
+            integrity="sha512-+k1pnlgt4F1H8L7t3z95o3/KO+o78INEcXTbnoJQ/F2VqDVhWoaiVml/OEHv9HsVgxUaVW+IbiZPUJQfF/YxZw=="
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="../static/script.js"></script>
+</body>
+</html>
